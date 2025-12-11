@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Açaimor Delícias - Pedidos</title>
+    <style>
+        /* Estilo Visual do App */
+        :root { --cor-principal: #6a0dad; --cor-fundo: #fdfdfd; --cor-texto: #333; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; background: var(--cor-fundo); color: var(--cor-texto); }
+        
+        header { background: var(--cor-principal); color: white; padding: 20px; text-align: center; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        header h1 { margin: 0; font-size: 1.5rem; }
+        header p { margin: 5px 0 0; font-size: 0.9rem; opacity: 0.9; }
+
+        .container { padding: 15px; max-width: 600px; margin: 0 auto; padding-bottom: 80px; }
+        
+        .categoria { margin-top: 25px; }
+        .categoria-titulo { font-size: 1.2rem; font-weight: bold; color: var(--cor-principal); border-bottom: 2px solid #eee; padding-bottom: 5px; margin-bottom: 10px; }
+        
+        .item { display: flex; justify-content: space-between; align-items: center; background: white; padding: 12px; margin-bottom: 10px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border: 1px solid #eee; }
+        .item-info h3 { margin: 0; font-size: 1rem; }
+        .item-info p { margin: 5px 0 0; font-size: 0.8rem; color: #666; }
+        
+        .btn-add { background: var(--cor-principal); color: white; border: none; width: 35px; height: 35px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; }
+        
+        /* Menu Flutuante de Pedido */
+        .carrinho-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 15px; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
+        .total-info { font-weight: bold; }
+        .btn-finalizar { background: #25D366; color: white; border: none; padding: 10px 20px; border-radius: 25px; font-weight: bold; cursor: pointer; text-decoration: none; display: flex; align-items: center; gap: 5px; }
+
+        /* Configuração de Número */
+        .config-box { background: #fff3cd; padding: 10px; font-size: 0.8rem; text-align: center; border: 1px solid #ffeeba; display: none; /* Oculto para o cliente final */ }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🍇 Açaimor Delícias</h1>
+    <p>Peça pelo celular, entregamos para você!</p>
+</header>
+
+<div class="container">
+    
+    <div class="categoria">
+        <div class="categoria-titulo">1. Açaí</div>
+        <div class="item">
+            <div class="item-info">
+                <h3>Açaí 200ml Completo</h3>
+                <p>Escolha coberturas e granulados na msg final.</p>
+            </div>
+            <button class="btn-add" onclick="adicionar('Açaí 200ml')">+</button>
+        </div>
+    </div>
+
+    <div class="categoria">
+        <div class="categoria-titulo">2. Pastéis</div>
+        <div id="lista-pasteis"></div>
+    </div>
+
+    <div class="categoria">
+        <div class="categoria-titulo">3. Fatias de Torta</div>
+        <div id="lista-tortas"></div>
+    </div>
+
+    <div class="categoria">
+        <div class="categoria-titulo">Doces e Sobremesas</div>
+        <div class="item"><div class="item-info"><h3>Pudim no Pote</h3><p>Leite condensado</p></div><button class="btn-add" onclick="adicionar('Pudim no Pote')">+</button></div>
+        <div class="item"><div class="item-info"><h3>Pavê no Pote</h3><p>Chocolate</p></div><button class="btn-add" onclick="adicionar('Pavê Chocolate')">+</button></div>
+        <div class="item"><div class="item-info"><h3>Pavê no Pote</h3><p>Paçoca</p></div><button class="btn-add" onclick="adicionar('Pavê Paçoca')">+</button></div>
+    </div>
+
+    <div class="categoria">
+        <div class="categoria-titulo">6. Sacolé Cremoso</div>
+        <div id="lista-sacole"></div>
+    </div>
+
+    <div class="categoria">
+        <div class="categoria-titulo">7. Massas Prontas</div>
+        <div id="lista-massas"></div>
+    </div>
+
+    <div class="categoria">
+        <div class="categoria-titulo">9. Bebidas</div>
+        <div id="lista-bebidas"></div>
+    </div>
+
+</div>
+
+<div class="carrinho-bar">
+    <div class="total-info">Itens no pedido: <span id="contador">0</span></div>
+    <button class="btn-finalizar" onclick="enviarPedido()">
+        Enviar Pedido <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326z"/></svg>
+    </button>
+</div>
+
+<script>
+    // --- ÁREA DE CONFIGURAÇÃO ---
+    // COLOQUE SEU NÚMERO ABAIXO (Mantenha o 55 e o DDD)
+    const SEU_WHATSAPP = "5522992137785"; 
+    // ---------------------------
+
+    let pedido = [];
+
+    // Dados dos Produtos
+    const pasteis = ["Carne", "Queijo", "Frango", "Presunto e Queijo", "Banana c/ Canela", "Banana s/ Canela"];
+    const tortas = ["Morango", "Limão", "Maracujá", "Chocolate", "Ricota c/ Goiabada"];
+    const sacoles = ["Morango", "Laranja", "Maracujá", "Uva"];
+    const massas = ["Nhoque Bolonhesa", "Panqueca Carne", "Panqueca Queijo/Presunto", "Panqueca Frango", "Lasanha Bolonhesa", "Lasanha Frango", "Empadão Frango", "Empadão Camarão"];
+    const bebidas = ["Água Mineral 500ml", "Guaravita", "Coca Caçulinha", "Guaraná Caçulinha", "Suco Laranja 250ml", "Suco Melancia", "Suco Abacaxi c/ Hortelã"];
+
+    // Função para renderizar listas
+    function renderizarLista(id, array, categoriaNome) {
+        const container = document.getElementById(id);
+        array.forEach(item => {
+            container.innerHTML += `
+            <div class="item">
+                <div class="item-info"><h3>${item}</h3></div>
+                <button class="btn-add" onclick="adicionar('${item}')">+</button>
+            </div>`;
+        });
+    }
+
+    // Inicializa o menu
+    renderizarLista('lista-pasteis', pasteis);
+    renderizarLista('lista-tortas', tortas);
+    renderizarLista('lista-sacole', sacoles);
+    renderizarLista('lista-massas', massas);
+    renderizarLista('lista-bebidas', bebidas);
+
+    // Adicionar ao carrinho
+    function adicionar(item) {
+        pedido.push(item);
+        document.getElementById('contador').innerText = pedido.length;
+        
+        // Feedback visual rápido
+        const btn = event.target;
+        const originalText = btn.innerText;
+        btn.innerText = "✔";
+        btn.style.background = "#25D366";
+        setTimeout(() => {
+            btn.innerText = originalText;
+            btn.style.background = "#6a0dad";
+        }, 500);
+    }
+
+    // Enviar para WhatsApp
+    function enviarPedido() {
+        if(pedido.length === 0) {
+            alert("Selecione pelo menos um item!");
+            return;
+        }
+
+        let mensagem = "Olá, Açaimor Delícias! Quero fazer um pedido:%0a%0a";
+        
+        // Agrupar itens iguais
+        const contagem = {};
+        pedido.forEach(x => { contagem[x] = (contagem[x] || 0) + 1; });
+
+        for (let item in contagem) {
+            mensagem += ▪ ${contagem[item]}x ${item}%0a;
+        }
+
+        mensagem += "%0a*Observações (Açaí/Endereço):* (Digitar aqui)";
+        
+        window.open(https://wa.me/${SEU_WHATSAPP}?text=${mensagem}, '_blank');
+    }
+</script>
+
+</body>
+</html>
